@@ -75,7 +75,6 @@ export type BabyData = {
 }
 
 export type DebugData = {
-  // babyData: BabyData,
   appraisals: AppraisalScore[],
   selectedAppraisal: AppraisalScore | null
 }
@@ -89,14 +88,6 @@ export type AppraisalScore = {
 export type ConsiderationScore = {
   name: string,
   score: number,
-  /*scores: {
-    aversion: number,
-    preference: number,
-    distance: number,
-    recentInteractions: number,
-    bonusWeight: number,
-    total: number,
-  }*/
 }
 
 export type Position = {

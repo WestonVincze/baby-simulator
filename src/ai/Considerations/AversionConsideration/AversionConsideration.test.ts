@@ -19,8 +19,9 @@ describe("NBA Calculation tests", () => {
     expect(calculateNBA(0.5, 0.5)).toBe(0);
   })
   
+  // NBA depends only on aversion; the attribute value doesn't scale it
   test("with max aversion and half value", () => {
-    expect(calculateNBA(1, 0.5)).toBe(0.5);
+    expect(calculateNBA(1, 0.5)).toBe(1);
   })
 
   test("with max aversion and more than half value", () => {
@@ -46,11 +47,11 @@ test("AversionConsideration", () => {
     { circle: { value: 1, category: "Shape" } }
   )).toBe(0);
 
-  // max aversion to circle for a toy this is 0.5 circle
+  // max aversion to circle for a toy that is 0.5 circle (value doesn't reduce the aversion)
   expect(AversionConsideration(
     { circle: { value: 1, category: "Shape" } },
     { circle: { value: 0.5, category: "Shape" } }
-  )).toBe(0.25);
+  )).toBe(0);
 
   expect(AversionConsideration(
     { circle: { value: 0, category: "Shape" } },

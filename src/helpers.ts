@@ -3,7 +3,7 @@ import { HexColors } from "./data/HexColors";
 import type { AttributeCategory, ToyAttribute } from "$types";
 import { calculateLogisticUtility } from "$ai/utilityCalculations";
 import { get } from "svelte/store";
-import { playMatStore } from "$stores";
+import { playMatStore } from "$stores/PlayMatStore";
 
 /**
  * @param defaultColors default colors for SVG
@@ -17,15 +17,6 @@ export const mapDynamicColors = (defaultColors: string[], dynamicColors: string[
       : color
     }
   );
-}
-
-/**
- * Calculates the time passed from the given timestamp to now
- * @param timestamp value (in ms)
- * @returns time (in ms) passed or 0 if the timestamp is in the future
- */
-export const getTimeSinceTimestamp = (timestamp: number) => {
-  return Math.max(0, performance.now() - timestamp);
 }
 
 /**

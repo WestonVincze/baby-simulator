@@ -30,5 +30,5 @@
       "$types": ["types"],
     }
   },
-  "include": ["src/**/*.ts", "src/**/*.js", "src/**/*.svelte", "src/icons/toys/Ball.svg"],
+  "include": ["src/**/*.ts", "src/**/*.js", "src/**/*.svelte"],
 }

@@ -1,15 +1,7 @@
 import { derived } from "svelte/store";
 import { babyStore, gridStore, toyStore, type BabyStore, type GridStore, type ToyStore } from "$stores";
 import { AversionConsideration, PreferenceConsideration, RecentInteractionsConsideration } from "$ai/Considerations";
-import type { IContext } from "$ai/Reasoner/Reasoner";
-import type { BabyData, Grid, ToyState } from "$types";
-
-export interface Context extends IContext {
-  baby: BabyData
-  toys: ToyState[]
-  grid: Grid
-  toyValue: Record<string, number>
-}
+import type { Context } from "$ai/Reasoner";
 
 export const contextStore = derived<[BabyStore, ToyStore, GridStore], Context>(
   [babyStore, toyStore, gridStore],

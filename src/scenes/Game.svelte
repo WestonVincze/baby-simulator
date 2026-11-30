@@ -1,8 +1,8 @@
 <script lang="ts">
   import { onDestroy, onMount } from "svelte";
-  import { babyStore, gameStore, gridStore, mainMenu, sfxStore, contextStore, playMatStore } from "$stores";
+  import { babyStore, gameStore, mainMenu, sfxStore, contextStore } from "$stores";
   import Modal from "$lib/Modal.svelte";
-  import { brainReasoner, createPickupToyAppraisals, createMoveAppraisals } from "$ai/Reasoner";
+  import { brainReasoner } from "$ai/Reasoner";
   import { ActionSystem } from "$ai/Actions/ActionSystem";
   import { get } from "svelte/store";
   import Simulation from "./Simulation.svelte";
@@ -50,18 +50,7 @@
     // update baby's aversion scores
     babyStore.updateStats();
 
-    const context = get(contextStore);
-
-    const babyCoordinates = gridStore.getGridCoordinates(context.baby.position.x, context.baby.position.y)
-    const toysInRange = gridStore.getItemsWithinOneTile(babyCoordinates.x, babyCoordinates.y);
-
-    const { cols, rows } = get(playMatStore);
-    const moveAppraisals = createMoveAppraisals(cols, rows);
-    const pickupAppraisals = createPickupToyAppraisals(
-      toysInRange.map(toy => toy.id)
-    );
-
-    const decision = brainReasoner.getBestAction(context, [...moveAppraisals, ...pickupAppraisals]);
+    const decision = brainReasoner.decide(get(contextStore));
 
     if (!decision) return;
 
@@ -87,7 +76,6 @@
 
 {#if showDebugScreen}
   <DecisionChart />
-  <!--DebugScreen /-->
 {/if}
 
 {#if showPauseMenu}
