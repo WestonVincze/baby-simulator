@@ -1,15 +1,18 @@
 <script lang="ts">
   import { onDestroy, onMount } from "svelte";
-  import { babyStore, gameStore, mainMenu, sfxStore, contextStore } from "$stores";
+  import { babyStore, gameStore, mainMenu, sfxStore, contextStore, toyStore, debugStore } from "$stores";
   import Modal from "$lib/Modal.svelte";
   import { brainReasoner } from "$ai/Reasoner";
   import { ActionSystem } from "$ai/Actions/ActionSystem";
   import { get } from "svelte/store";
   import Simulation from "./Simulation.svelte";
-  import Detailed from "./Detailed.svelte";
+  import Explain from "./Explain.svelte";
   import DecisionChart from "$lib/DecisionChart.svelte";
+  import { toyLabel } from "$ai/explainDecision";
 
-  export let mode: "detailed" | "simulation" = "detailed";
+  export let mode: "explain" | "simulation" = "explain";
+
+  const TICK_MS = 100;
   let showDebugScreen = false;
   let showPauseMenu = false;
   let sfxVolume = 0.3;
@@ -35,9 +38,10 @@
     }
   };
 
+  // the pause menu always pauses; closing it resumes (the play/pause button pauses without the menu)
   const togglePause = () => {
-    gameStore.togglePause();
     showPauseMenu = !showPauseMenu;
+    gameStore.setPaused(showPauseMenu);
   }
 
   const toggleDebug = () => {
@@ -47,15 +51,27 @@
 
   const update = setInterval(() => {
     if (isPaused) return;
-    // update baby's aversion scores
-    babyStore.updateStats();
+    // update baby's aversion scores and each toy's freshness
+    babyStore.updateStats(TICK_MS / 1000);
+    toyStore.updateFreshness(TICK_MS / 1000);
 
-    const decision = brainReasoner.decide(get(contextStore));
+    const context = get(contextStore);
+    const decision = brainReasoner.decide(context);
+
+    if (showDebugScreen) {
+      debugStore.setAppraisals(brainReasoner.evaluate(context).map(result => ({
+        name: result.target === undefined
+          ? result.appraisalId
+          : `${result.appraisalId} (${toyLabel(context.toys.find(toy => toy.id === result.target))})`,
+        score: result.score,
+        considerations: result.considerations.map(c => ({ name: c.name ?? "?", score: c.score })),
+      })));
+    }
 
     if (!decision) return;
 
     ActionSystem.executeAction(decision);
-  }, 100)
+  }, TICK_MS)
 
   onMount(() => {
     window.addEventListener('keydown', handleKeyDown);
@@ -68,8 +84,8 @@
   });
 </script>
 
-{#if mode === "detailed"}
-  <Detailed />
+{#if mode === "explain"}
+  <Explain />
 {:else if mode === "simulation"}
   <Simulation />
 {/if}

@@ -47,7 +47,7 @@
 
   <div class="button-group">
     <button on:click={() => startGame(false)}>Simulation Mode</button>
-    <button on:click={() => startGame(true)}>Detailed Mode</button>
+    <button on:click={() => startGame(true)}>Explain Mode</button>
     <button on:click={() => showHowToPlay = true}>How To Play</button>
     <button on:click={() => showHowItWorks = true}>How It Works</button>
   </div>
@@ -76,7 +76,7 @@
       </p>
 
       <p>
-        The 'preferred toy' (displayed in the thought bubble) indicates the best option for a toy based on the utility AI decision making system. The parameters of the decision are based on its distance to the baby, how recently it was moved, and how averse baby is to its various properties. A slight bonus to boredom satisfaction is provided for while baby is playing with the preferred toy.
+        Baby decides what to do with a utility AI: several times a second it scores every option (crawl to a toy, pick it up, keep playing, drop it) and does the best one. A toy's appeal is how much baby would enjoy it right now, based on how tired baby is of its properties, the properties baby likes, and how fresh the toy is. Toys go stale while out of the toy box, so rotate them. Try Explain Mode to see every decision explained.
       </p>
     </Modal>
   {/if}

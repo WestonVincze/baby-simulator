@@ -24,11 +24,7 @@
       <div
         class="cell {cell.items.length > 0 ? 'has-items' : ''}"
         style="grid-row: {rowIndex + 1}; grid-column: {colIndex + 1}; width: {CELL_SIZE}px; height: {CELL_SIZE}px;"
-      >
-        {#if grid[rowIndex][colIndex].value > 0}
-          {grid[rowIndex][colIndex].value}
-        {/if}
-      </div>
+      />
     {/each}
   {/each}
 </div>

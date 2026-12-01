@@ -1,62 +1,39 @@
 <script lang="ts">
-  import type { DragData, ToyState } from "$types";
+  import type { ToyState } from "$types";
   import ToyIcon from "$icons/ToyIcon.svelte";
-  import { toyStore, sfxStore } from "$stores";
+  import { toyStore, sfxStore, inspectedToyId } from "$stores";
+  import { toyDrag } from "$actions/toyDrag";
   import { TOY_SIZE } from "$constants";
 
   export let toy: ToyState
   export let absolutePosition = false;
 
-  const handleDragStart = (event: DragEvent) => {
-    /* we can set a custom image:
-     * event.dataTransfer?.setDragImage()
-     */
-    const el = event.target as HTMLDivElement;
-    const id = el.getAttribute("id");
+  const RING_SIZE = TOY_SIZE + 10;
+  const RING_RADIUS = RING_SIZE / 2 - 3;
+  const RING_LENGTH = 2 * Math.PI * RING_RADIUS;
 
-    if (!id || !event.dataTransfer) return;
-
-    const rect = el.getBoundingClientRect();
-
-    const dragData: DragData = {
-      id,
-      width: rect.width,
-      height: rect.height
+  const handleClick = () => {
+    if (toy.loc === "ToyBox") {
+      inspectedToyId.set(toy.id);
+      return;
     }
-    
-    // center drag image under the cursor
-    event.dataTransfer.setDragImage(el, rect.width / 2, rect.height / 2);
 
-    event.dataTransfer.dropEffect = "move";
-    event.dataTransfer.setData("application/json", JSON.stringify(dragData));
-  }
+    if (toy.loc !== "PlayMat") return;
 
-  const handleDragEnd = (event: DragEvent) => {}
-
-  const handleClick = (event: Event) => {
-    const sounds = Object.entries(toy.data.attributes).filter(([key, attribute]) => attribute.category === "Sound");
-
-    if (sounds.length > 0){
+    const sound = Object.entries(toy.data.attributes).find(([, attribute]) => attribute.category === "Sound");
+    if (sound) {
       toyStore.interactWithToy(toy.id);
-      sfxStore.playSound(sounds[0][0], "sfx");
+      sfxStore.playSound(sound[0], "sfx");
     }
-    
-    /* debug: print toy data */
-    console.log(`toy ${toy.id}`);
-    console.log(`latest interactions:\n${toy.interactions?.map(x => `${x.type}: ${x.timestamp}ms`).join('\n')}`);
-    console.log(`position: ${toy.position.x}, ${toy.position.y}`)
-    console.table(toy.data.attributes);
   }
 </script>
 
 <div
-  id="{toy.id.toString()}"
   data-toy-id={toy.id}
   class="toy"
-  draggable="true"
+  class:in-box={toy.loc === "ToyBox"}
+  use:toyDrag={toy.id}
   on:click={handleClick}
-  on:dragstart={handleDragStart}
-  on:dragend={handleDragEnd}
   role="presentation"
   style="{absolutePosition
     ? `position: absolute;
@@ -69,11 +46,18 @@
 
 <style>
   .toy {
-    cursor: pointer;
+    position: relative;
+    cursor: grab;
+    /* we handle drags ourselves; stop touch scrolling/zooming from stealing them */
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
   }
-  /*
-  .custom-drag-image {
-    opacity: 0;
+  /* in the toy box a horizontal swipe scrolls the box; a vertical one picks the toy up */
+  .toy.in-box {
+    touch-action: pan-x;
   }
-  */
+  :global(.toy.dragging) {
+    opacity: 0.35;
+  }
 </style>

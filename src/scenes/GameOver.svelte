@@ -6,7 +6,8 @@
   <h1>For crying out loud...</h1>
 
   <div class="button-group">
-    <button on:click={() => startGame(true)}>Try Again?</button>
+    <button on:click={() => startGame(false)}>Start Simulation</button>
+    <button on:click={() => startGame(true)}>Start Explain Mode</button>
     <button on:click={mainMenu}>Main Menu</button>
   </div>
 </div>
@@ -22,5 +23,6 @@
     align-items: center;
     justify-content: center;
     gap: 35px;
+    text-align: center;
   }
 </style>

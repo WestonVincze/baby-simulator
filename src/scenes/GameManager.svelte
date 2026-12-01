@@ -21,8 +21,8 @@
 
 {#if state.activeScene === Scene.MainMenu}
   <MainMenu />
-{:else if state.activeScene === Scene.Playing}
-  <Game mode="detailed" />
+{:else if state.activeScene === Scene.Explain}
+  <Game mode="explain" />
 {:else if state.activeScene === Scene.Simulation}
   <Game mode="simulation" />
 {:else if state.activeScene === Scene.GameOver}

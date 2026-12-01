@@ -3,7 +3,6 @@
   import Toy from "./Toy.svelte";
   import GridOverlay from "./GridOverlay.svelte";
   import { gameStore, toyStore, playMatStore } from "$stores";
-  import { dragDrop } from "$actions/dragDropAction";
   import { onMount, onDestroy } from "svelte";
   import { CELL_SIZE } from "$constants";
 
@@ -55,7 +54,6 @@
     class="playMat"
     data-dropzone="PlayMat"
     style="width: {CELL_SIZE * cols}px; height: {CELL_SIZE * rows}px;"
-    use:dragDrop={{ dropZone: "PlayMat" }}
     role="presentation"
   >
     <div class="carpet" aria-hidden="true">
@@ -73,6 +71,7 @@
     {#each playMatToys as toy}
       <Toy {toy} absolutePosition={true} />
     {/each}
+    <slot />
   </div>
 </div>
 
