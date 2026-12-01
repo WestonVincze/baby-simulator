@@ -10,20 +10,18 @@ const MAX_INTERACTIONS = 10;
 const createToyStore = () => {
   const { subscribe, update } = writable<ToyState[]>([]);
 
+  // keep toys inside the play mat and on the grid when the play mat is resized
+  // (GridStore subscribes first, so by now the grid has already been rebuilt for the new size)
   playMatStore.subscribe(() => {
     update(toys => {
-      let changed = false;
-      for (const toy of toys) {
-        if (toy.loc !== "PlayMat") continue;
-        const clamped = constrainPositionToPlayMat(
+      const toysOnMat = toys.filter(toy => toy.loc === "PlayMat");
+      for (const toy of toysOnMat) {
+        toy.position = constrainPositionToPlayMat(
           toy.position,
           { width: TOY_SIZE, height: TOY_SIZE }
         );
-        if (clamped.x !== toy.position.x || clamped.y !== toy.position.y) {
-          toy.position = clamped;
-          changed = true;
-        }
       }
+      gridStore.setItems(toysOnMat.map(toy => ({ id: toy.id, ...toy.position })));
       return toys;
     });
   });
@@ -100,7 +98,7 @@ const createToyStore = () => {
         }
 
         if (loc === "PlayMat") {
-          gridStore.addItem({ id: toy.id, x, y });
+          gridStore.addItem({ id: toy.id, ...toy.position });
           addInteraction(toy, "move");
         }
 

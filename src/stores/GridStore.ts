@@ -47,6 +47,20 @@ const createGridStore = () => {
     })
   }
 
+  /** Replace every item on the grid, e.g. after the grid was rebuilt for a new play mat size */
+  const setItems = (items: GridItem[]) => {
+    update(grid => {
+      for (const row of grid) {
+        for (const cell of row) cell.items = [];
+      }
+      for (const item of items) {
+        const { x, y } = getGridCoordinates(item.x, item.y);
+        grid[y]?.[x]?.items.push(item);
+      }
+      return grid;
+    })
+  }
+
   const removeItem = (itemId: string) => {
     update(grid => {
       for (let row of grid) {
@@ -104,6 +118,7 @@ const createGridStore = () => {
   return {
     subscribe,
     addItem,
+    setItems,
     removeItem,
     getGridCoordinates,
     getItemsWithinOneTile,

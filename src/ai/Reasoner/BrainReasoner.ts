@@ -1,5 +1,6 @@
 import { MoveAppraisal } from "$ai/Appraisals/MoveAppraisal"
 import { gridStore } from "$stores"
+import type { ToyAppeal } from "$ai/toyAppeal"
 import type { BabyData, Grid, Position, ToyState } from "$types"
 import { Reasoner, type Action, type IAppraisal, type IConsideration } from "utilitai"
 
@@ -7,8 +8,15 @@ export interface Context {
   baby: BabyData
   toys: ToyState[]
   toyValue: Record<string, number>
+  /** Breakdown of each toyValue, used to explain decisions */
+  toyAppeal: Record<string, ToyAppeal>
   grid: Grid
 }
+
+/** Toy appeal below this makes baby want to drop the toy it's holding */
+export const DROP_THRESHOLD = 0.5;
+/** Bonus multiplier for continuing to play with the held toy */
+export const PLAY_WEIGHT = 1.2;
 
 const currentToyValueConsideration: IConsideration<Context> = {
   name: "currentToyValue",
@@ -31,7 +39,7 @@ const dropToyConsideration: IConsideration<Context> = {
 
     if (!currentToy) return 0;
 
-    return Math.max(0, 0.5 - context.toyValue[currentToy.id]);
+    return Math.max(0, DROP_THRESHOLD - context.toyValue[currentToy.id]);
   },
 }
 
@@ -49,7 +57,7 @@ const appraisals: IAppraisal<Context, Action, any>[] = [
     id: "play",
     action: { type: "play" },
     considerations: [currentToyValueConsideration],
-    weight: 1.2,
+    weight: PLAY_WEIGHT,
   },
   {
     // targets: ids of toys within one tile of the baby
