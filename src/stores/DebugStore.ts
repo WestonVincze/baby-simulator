@@ -7,18 +7,14 @@ const createDebugStore = () => {
     selectedAppraisal: null
   }));
 
-  const addOrUpdateAppraisal = (appraisal: AppraisalScore): void => {
-    update((state) => {
-      const existingAppraisalIndex = state.appraisals.findIndex((a) => a.name === appraisal.name);
-
-      if (existingAppraisalIndex !== -1) {
-        state.appraisals[existingAppraisalIndex] = appraisal;
-      } else {
-        state.appraisals.push(appraisal);
-      }
-
-      return state;
-    });
+  /** Replace all appraisal scores, keeping the selected appraisal in sync */
+  const setAppraisals = (appraisals: AppraisalScore[]): void => {
+    update((state) => ({
+      appraisals,
+      selectedAppraisal: state.selectedAppraisal
+        ? appraisals.find(a => a.name === state.selectedAppraisal!.name) ?? null
+        : null,
+    }));
   }
 
   const selectAppraisal = (appraisal: AppraisalScore) => {
@@ -37,7 +33,7 @@ const createDebugStore = () => {
 
   return {
     subscribe,
-    addOrUpdateAppraisal,
+    setAppraisals,
     selectAppraisal,
     resetSelection
   }

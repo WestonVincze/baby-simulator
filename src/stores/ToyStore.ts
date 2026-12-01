@@ -4,6 +4,7 @@ import { gridStore } from "./GridStore";
 import { constrainPositionToPlayMat, lerp } from "$helpers";
 import { TOY_SIZE } from "$constants";
 import { playMatStore } from "./PlayMatStore";
+import { boostFreshness, updateFreshness } from "$ai/toyAppeal";
 
 const MAX_INTERACTIONS = 10;
 
@@ -76,11 +77,24 @@ const createToyStore = () => {
     resetToys: () => {
       update(() => []);
     },
-    addToy: (toy: Pick<Partial<ToyState>, "position"> & Omit<ToyState, "id" | "position">) => {
+    addToy: (toy: Partial<Pick<ToyState, "position" | "freshness" | "maxFreshness">> & Omit<ToyState, "id" | "position" | "freshness" | "maxFreshness">) => {
       update(toys => [
         ...toys,
-        { ...toy, id: (toys.length + 1).toString(), position: toy.position || { x: 0, y: 0 }},
+        {
+          freshness: 1,
+          maxFreshness: 1,
+          ...toy,
+          id: (toys.length + 1).toString(),
+          position: toy.position || { x: 0, y: 0 },
+        },
       ]);
+    },
+    /** Advance every toy's freshness by `seconds` */
+    updateFreshness: (seconds: number) => {
+      update(toys => {
+        toys.forEach(toy => updateFreshness(toy, seconds));
+        return toys;
+      });
     },
     moveToy: (id: string, loc: DropZone, x: number, y: number) => {
       update(toys => {
@@ -100,6 +114,7 @@ const createToyStore = () => {
         if (loc === "PlayMat") {
           gridStore.addItem({ id: toy.id, ...toy.position });
           addInteraction(toy, "move");
+          boostFreshness(toy);
         }
 
         toy.loc = loc;
@@ -134,6 +149,7 @@ const createToyStore = () => {
         if (!toy) return toys;
 
         addInteraction(toy, "sound");
+        boostFreshness(toy);
 
         return toys;
       })

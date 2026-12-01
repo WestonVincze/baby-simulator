@@ -1,11 +1,14 @@
 import { derived } from "svelte/store";
-import { babyStore, gridStore, toyStore, type BabyStore, type GridStore, type ToyStore } from "$stores";
+import { babyStore, type BabyStore } from "./BabyStore";
+import { toyStore, type ToyStore } from "./ToyStore";
+import { playMatStore } from "./PlayMatStore";
+import { dragStore } from "./DragStore";
 import { getToyAppeal, type ToyAppeal } from "$ai/toyAppeal";
 import type { Context } from "$ai/Reasoner";
 
-export const contextStore = derived<[BabyStore, ToyStore, GridStore], Context>(
-  [babyStore, toyStore, gridStore],
-  ([$babyStore, $toyStore, $gridStore]) => {
+export const contextStore = derived<[BabyStore, ToyStore, typeof playMatStore, typeof dragStore], Context>(
+  [babyStore, toyStore, playMatStore, dragStore],
+  ([$babyStore, $toyStore, $playMatStore, $dragStore]) => {
     const toyValue: Record<string, number> = {};
     const toyAppeal: Record<string, ToyAppeal> = {};
     const currentTime = performance.now();
@@ -21,7 +24,8 @@ export const contextStore = derived<[BabyStore, ToyStore, GridStore], Context>(
     return {
       baby: $babyStore,
       toys: $toyStore,
-      grid: $gridStore,
+      playMat: { width: $playMatStore.logicalWidth, height: $playMatStore.logicalHeight },
+      draggedToyId: $dragStore?.id ?? null,
       toyValue,
       toyAppeal,
     }

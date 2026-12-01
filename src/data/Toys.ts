@@ -106,8 +106,8 @@ export const Toys: ToyData[] = [
   {
     name: "ball",
     attributes: {
-      circle:{
-        category: "Color",
+      circle: {
+        category: "Shape",
         value: 1,
       } ,
       red: {

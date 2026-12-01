@@ -2,12 +2,6 @@ import type { AllAttributes, Colors } from "toyAttributes";
 
 export type DropZone = "PlayMat" | "ToyBox" | "Baby";
 
-export interface DragData {
-  id: string,
-  width: number,
-  height: number,
-}
-
 export type ToyName = 
   | "abcBlocks"
   | "abacus"

@@ -6,3 +6,5 @@ export * from "./SfxStore";
 export * from "./GridStore";
 export * from "./ContextStore";
 export * from "./PlayMatStore";
+export * from "./InspectorStore";
+export * from "./DragStore";

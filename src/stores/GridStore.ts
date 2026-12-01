@@ -17,7 +17,6 @@ function initializeGrid(rows: number, cols: number): Grid {
         },
         walkable: true,
         items: [],
-        value: 0
       });
     }
     grid.push(row);
@@ -83,32 +82,6 @@ const createGridStore = () => {
     }
   }
 
-  const getItemsWithinOneTile = (x: number, y: number) => {
-    const adjacentItems: GridItem[] = [];
-    const grid = get(gridStore);
-
-    for (let i = -1; i <= 1; i++) {
-      for (let j = -1; j <= 1; j++) {
-        if (i === 0 && j === 0) continue;
-        const newX = x + i;
-        const newY = y + j;
-        if (newX >= 0 && newX < cols && newY >= 0 && newY < rows) {
-          adjacentItems.push(...grid[newY][newX].items);
-        }
-      }
-    }
-
-    return [...grid[y][x].items, ...adjacentItems];
-  }
-
-  const setTileValue = (x: number, y: number, value: number) => {
-    update(state => { 
-      state[y][x].value = value;
-
-      return state;
-    })
-  }
-
   const resetGrid = () => {
     update(_state => {
       return initializeGrid(rows, cols);
@@ -121,8 +94,6 @@ const createGridStore = () => {
     setItems,
     removeItem,
     getGridCoordinates,
-    getItemsWithinOneTile,
-    setTileValue,
     resetGrid,
   }
 }

@@ -1,32 +1,37 @@
 import { writable, get } from "svelte/store";
 import { type ToyState, type ToyAttribute, type BabyData, type ToyAttributes, type AttributeCategory } from "$types";
-import { calculateDistance, calculateNBA, constrainPositionToPlayMat, getCategoryByToyAttribute, getRandomAttribute, lerp } from "$helpers";
+import { getEnjoyment } from "$ai/enjoyment";
+import { calculateDistance, constrainPositionToPlayMat, getCategoryByToyAttribute, getRandomAttribute, lerp } from "$helpers";
 import { BABY_HEIGHT, BABY_WIDTH } from "$constants";
-import { moveTo } from "$utils";
+import { moveTo } from "$utils/Movement";
 import { playMatStore } from "./PlayMatStore";
 
-const MAX_AVERSION_NEGATION = 0.2;
-const MAX_BOREDOM_BOOST = 2;
+export const BOREDOM_TUNING = {
+  /** Aversion gained while holding a toy, for an attribute at value 1 */
+  aversionRate: 0.1,
+  /** Liked attributes build aversion this many times slower (×preference) */
+  preferredAversionRate: 0.2,
+  /** "Other" traits (smoothness, symmetry…) are on almost every toy, so they wear out this many times slower */
+  otherAversionRate: 0.5,
+  /** Aversion lost for attributes baby isn't playing with */
+  aversionRecoveryRate: 0.05,
+  /** Boredom lost per unit of enjoyment (enjoyment can be negative) */
+  boredomReliefRate: 0.03,
+  /** Boredom gained while baby holds nothing (including while crawling to a toy) */
+  noToyBoredomRate: 0.03,
+};
 
-const setOrIncrementAttribute = (attributeMap: ToyAttributes, property: ToyAttribute, value: number, category: AttributeCategory) => {
-  if (attributeMap[property]) {
-    attributeMap[property].value = Math.min(attributeMap[property].value + value / 100, 1); 
-  } else {
-    attributeMap[property] = { value: value / 100, category };
-  }
-  return property;
+const addAversion = (aversions: ToyAttributes, attribute: ToyAttribute, amount: number, category: AttributeCategory) => {
+  const current = aversions[attribute]?.value ?? 0;
+  aversions[attribute] = { value: Math.min(current + amount, 1), category };
 }
 
 const setInitialState = (): BabyData => {
-  const { logicalWidth, logicalHeight } = get(playMatStore);
-  console.log(logicalWidth);
-  console.log(logicalHeight);
   return {
     state: "IDLE",
     position: { x: -1, y: -1 },
     boredom: 0,
     currentToy: null,
-    desiredToy: null,
     aversions: {},
     preferences: {}
   }
@@ -159,68 +164,52 @@ const createBabyStore = () => {
         return data;
       })
     },
-    updateStats: () => {
+    /**
+     * Advance baby's aversions and boredom by `seconds`.
+     * Holding a toy builds aversion to its attributes and changes boredom by how much
+     * baby enjoys it (see getEnjoyment); holding nothing makes baby steadily more bored.
+     */
+    updateStats: (seconds: number) => {
       update(data => {
-        const updatedProperties: string[] = [];
-        const nbaValues: number[] = [];
+        const toy = data.currentToy;
+        const heldAttributes = new Set<string>();
 
-        // update aversions and boredom based on data from currentToy
-        if (data.currentToy !== null) {
-          const { attributes } = data.currentToy.data;
+        if (toy) {
+          for (const [key, attribute] of Object.entries(toy.data.attributes)) {
+            if (!attribute || attribute.value <= 0) continue;
+            const name = key as ToyAttribute;
 
-          Object.keys(attributes).forEach(attribute => {
-            const { value, category } = attributes[attribute as ToyAttribute]!;
-            if (value === 0) return;
+            // liked attributes wear out more slowly
+            const preference = data.preferences[name]?.value ?? 0;
+            const categoryRate = attribute.category === "Other" ? BOREDOM_TUNING.otherAversionRate : 1;
+            const buildUp = (preference > 0 ? attribute.value * BOREDOM_TUNING.preferredAversionRate * preference : attribute.value) * categoryRate;
 
-            let aversionIncrement = value;
-            let nbaMultiplier = 1;
-
-            // if attribute has a preference, dampen the aversion buildup
-            const preference = data.preferences[attribute as ToyAttribute];
-            if (preference && preference.value > 0) {
-              aversionIncrement *= (MAX_AVERSION_NEGATION * preference.value);
-              nbaMultiplier = MAX_BOREDOM_BOOST * preference.value;
-            }
-
-            setOrIncrementAttribute(data.aversions, attribute as ToyAttribute, aversionIncrement, category);
-            updatedProperties.push(attribute);
-            let nba = calculateNBA(data.aversions![attribute as ToyAttribute]!.value || 0, aversionIncrement) 
-
-            if (nba < 0) nba *= nbaMultiplier;
-            nbaValues.push(nba)
-          })
-        } 
-
-        // depreciate aversion for properties that currentToy does not contain
-        Object.keys(data.aversions).forEach(key => {
-          const property = key as ToyAttribute;
-
-          if (data.aversions[property] && updatedProperties.findIndex(updated => updated === property) === -1) {
-            data.aversions[property].value = Math.max(data.aversions[property].value -= 0.005, 0);
+            addAversion(data.aversions, name, buildUp * BOREDOM_TUNING.aversionRate * seconds, attribute.category);
+            heldAttributes.add(name);
           }
-        })
 
-        // reduce NBA factor if the current toy is the desired toy
-        const desiredToyBonus = data.currentToy && data.desiredToy && data.currentToy.id === data.desiredToy.id ? 0.1 : 0;
-
-        const nbaTotal = nbaValues.length > 0 ? (nbaValues.reduce((prev, curr) => prev += curr) / nbaValues.length) - desiredToyBonus : 1;
-
-        data.boredom = Math.min(Math.max(data.boredom + nbaTotal / 100, 0), 1);
-
-        /*
-        if (data.currentToy && nbaTotal >= 0.5) {
-          const { x, y } = randomizePosition(data.position);
-          toyStore.moveToy(data.currentToy.id, "PlayMat", x, y);
-          data.currentToy = null;
+          data.boredom -= getEnjoyment(data, toy) * BOREDOM_TUNING.boredomReliefRate * seconds;
+        } else {
+          data.boredom += BOREDOM_TUNING.noToyBoredomRate * seconds;
         }
-        */
+
+        // aversions to attributes baby isn't playing with wear off
+        for (const [key, aversion] of Object.entries(data.aversions)) {
+          if (aversion && !heldAttributes.has(key)) {
+            aversion.value = Math.max(aversion.value - BOREDOM_TUNING.aversionRecoveryRate * seconds, 0);
+          }
+        }
+
+        data.boredom = Math.min(Math.max(data.boredom, 0), 1);
 
         return data;
       })
     },
     resetBabyStore: () => {
       cancelAnimationFrame(animationFrameId);
-      set(setInitialState());
+      const { logicalWidth, logicalHeight } = get(playMatStore);
+      const position = playMatStore.isMeasured() ? { x: logicalWidth / 2, y: logicalHeight / 2 } : { x: -1, y: -1 };
+      set({ ...setInitialState(), position });
     }
   }
 }

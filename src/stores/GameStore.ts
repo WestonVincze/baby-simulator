@@ -2,11 +2,13 @@ import { writable } from "svelte/store";
 import { babyStore } from "./BabyStore";
 import { toyStore } from "./ToyStore";
 import { gridStore } from "./GridStore";
+import { toyBoxOrder } from "./DragStore";
+import { Toys } from "$data/Toys";
 
 export enum Scene {
   MainMenu,
   Simulation,
-  Playing,
+  Explain,
   GameOver
 }
 
@@ -47,6 +49,13 @@ export const togglePause = () => {
   })
 }
 
+export const setPaused = (isPaused: boolean) => {
+  update(state => {
+    state.isPaused = isPaused;
+    return state;
+  })
+}
+
 /**
  * Enable or disable debug features
  */
@@ -60,10 +69,10 @@ export const toggleDebug = () => {
 /**
  * Helper function for starting game or resetting game state
  */
-export const startGame = (detailedMode: boolean = false) => {
+export const startGame = (explainMode: boolean = false) => {
   // initialize / reset game state
   update(state => {
-    state.activeScene = detailedMode ? Scene.Playing : Scene.Simulation;
+    state.activeScene = explainMode ? Scene.Explain : Scene.Simulation;
     state.isPaused = false;
     state.score = 0;
     return state
@@ -72,6 +81,8 @@ export const startGame = (detailedMode: boolean = false) => {
   // reset stores
   babyStore.resetBabyStore();
   toyStore.resetToys();
+  toyBoxOrder.reset();
+  Toys.forEach(data => toyStore.addToy({ loc: "ToyBox", data, position: { x: 0, y: 0 } }));
   gridStore.resetGrid();
 
   babyStore.initializePreferences(3);
@@ -98,5 +109,6 @@ export const gameStore = {
   subscribe,
   startGame,
   togglePause,
+  setPaused,
   toggleDebug,
 }

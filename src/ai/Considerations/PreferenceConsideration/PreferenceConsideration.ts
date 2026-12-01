@@ -1,8 +1,9 @@
 import type { ToyAttribute, ToyAttributes } from "$types";
 
 /**
- * Calculates the value of a toy based on baby's preferences
- * @param preferences Baby's current ToyAttribute preferences 
+ * How well a toy matches baby's preferences. Each attribute counts in
+ * proportion to its value, so a toy that is mostly a liked colour scores high.
+ * @param preferences Baby's current ToyAttribute preferences
  * @param attributes ToyAttributes for the Toy being considered
  * @returns range of 0 to 1 where 0 is least preferred and 1 is most preferred
  */
@@ -10,23 +11,15 @@ export const PreferenceConsideration = (
   preferences: ToyAttributes,
   attributes: ToyAttributes
 ) => {
-  const preferenceScores = Object.keys(attributes).map(key => {
-    const attributeName = key as ToyAttribute;
-    const attributeValue = attributes[attributeName]?.value;
+  let weightedScore = 0;
+  let totalWeight = 0;
 
-    // no value for ToyAttribute
-    if (attributeValue === undefined) return 0;
+  for (const [key, attribute] of Object.entries(attributes)) {
+    if (!attribute || attribute.value <= 0) continue;
 
-    // attribute match in preferences
-    if (attributeName in preferences && preferences[attributeName]) {
-      return preferences[attributeName].value * attributeValue;
-    }
+    weightedScore += attribute.value * (preferences[key as ToyAttribute]?.value ?? 0);
+    totalWeight += attribute.value;
+  }
 
-    return 0;
-  })
-
-  // average of all preference scores
-  return preferenceScores.length > 0
-    ? preferenceScores.reduce((prev, curr) => prev += curr) / preferenceScores.length
-    : 0;
+  return totalWeight > 0 ? weightedScore / totalWeight : 0;
 }

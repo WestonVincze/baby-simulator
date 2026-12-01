@@ -2,7 +2,8 @@ import { calculateNBA, convertNBAtoUtility } from "$helpers";
 import type { ToyAttribute, ToyAttributes } from "$types";
 
 /**
- * Calculates the value of a toy based on baby's aversions - based on the NBA calculation
+ * How little baby is tired of a toy's attributes. Each attribute counts in
+ * proportion to its value, so a faint trace of a colour barely matters.
  * @param aversions Baby's current ToyAttribute aversions
  * @param attributes ToyAttributes for the Toy being considered
  * @returns range of 0 to 1 where 0 = GREATEST aversion and 1 = LEAST aversion
@@ -11,28 +12,16 @@ export const AversionConsideration = (
   aversions: ToyAttributes,
   attributes: ToyAttributes
 ) => {
-  const attributeNbaScores = Object.keys(attributes).map(key => {
-    const attributeName = key as ToyAttribute;
-    const attributeValue = attributes[attributeName]?.value;
+  let weightedScore = 0;
+  let totalWeight = 0;
 
-    // no value for ToyAttribute
-    if (attributeValue === undefined) return 0;
+  for (const [key, attribute] of Object.entries(attributes)) {
+    if (!attribute || attribute.value <= 0) continue;
 
-    // defaults
-    let score = 1;
+    const aversion = aversions[key as ToyAttribute]?.value ?? 0;
+    weightedScore += attribute.value * convertNBAtoUtility(calculateNBA(aversion, attribute.value));
+    totalWeight += attribute.value;
+  }
 
-    // attribute match in aversions
-    if (attributeName in aversions && aversions[attributeName]) {
-      const nba = calculateNBA(aversions[attributeName].value, attributeValue);
-      score = convertNBAtoUtility(nba);
-    }
-
-    // attribute's final NBA score
-    return score;
-  })
-
-  // average of attribute NBA scores
-  return attributeNbaScores.length > 0
-    ? attributeNbaScores.reduce((prev, curr) => prev += curr, 0) / attributeNbaScores.length
-    : 1;
+  return totalWeight > 0 ? weightedScore / totalWeight : 1;
 }

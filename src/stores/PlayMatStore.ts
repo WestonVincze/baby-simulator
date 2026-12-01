@@ -21,7 +21,11 @@ function createPlayMatStore() {
     cellSize: CELL_SIZE,
   });
 
+  /** Whether a real play mat has been measured yet (until then the dimensions are defaults) */
+  let measured = false;
+
   function setDimensions(width: number, height: number) {
+    measured = true;
     const cols = Math.max(1, Math.floor(width / CELL_SIZE));
     const rows = Math.max(1, Math.floor(height / CELL_SIZE));
     set({
@@ -38,6 +42,7 @@ function createPlayMatStore() {
     update,
     set,
     setDimensions,
+    isMeasured: () => measured,
   };
 }
 
