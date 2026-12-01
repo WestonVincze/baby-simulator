@@ -16,7 +16,7 @@
 
 <div class="explain-layout">
   <section>
-    <Simulation explain>
+    <Simulation>
       <DecisionOverlay slot="mat-overlay" />
     </Simulation>
   </section>

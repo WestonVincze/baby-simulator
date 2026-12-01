@@ -8,10 +8,6 @@
   export let toy: ToyState
   export let absolutePosition = false;
 
-  const RING_SIZE = TOY_SIZE + 10;
-  const RING_RADIUS = RING_SIZE / 2 - 3;
-  const RING_LENGTH = 2 * Math.PI * RING_RADIUS;
-
   const handleClick = () => {
     if (toy.loc === "ToyBox") {
       inspectedToyId.set(toy.id);

@@ -4,9 +4,6 @@
   import ToyBox from "$lib/ToyBox.svelte";
   import ProgressBar from "$lib/ProgressBar.svelte";
   import ToyInspector from "$lib/ToyInspector.svelte";
-
-  /** Explain mode extras, e.g. max-freshness rings in the toy box */
-  export let explain = false;
 </script>
 
 <div class="game">
@@ -31,7 +28,7 @@
   <PlayMat>
     <slot name="mat-overlay" />
   </PlayMat>
-  <ToyBox showFreshness={explain} />
+  <ToyBox />
   <ToyInspector />
 </div>
 

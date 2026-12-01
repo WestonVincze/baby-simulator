@@ -1,6 +1,8 @@
 <script lang="ts">
   import { startGame } from "$stores";
   import Modal from "$lib/Modal.svelte";
+  import HowToPlay from "$lib/HowToPlay.svelte";
+  import HowItWorks from "$lib/HowItWorks.svelte";
 
   let showHowItWorks = false;
   let showHowToPlay = false;
@@ -53,33 +55,20 @@
   </div>
 
   {#if showHowToPlay}
-    <Modal title="How to Play" onClose={() => showHowToPlay = false }>
-      <p>
-        Don't let baby cry of boredom! Keep baby entertained by dragging toys onto baby. Baby will lose interest in toys over time, so bring new toys that look and feel different.
-      </p>
-
-      <div class="keybinds">
-        <div>
-          <span class="keybind">`</span> - toggle debug info
-        </div>
-        <div>
-          <span class="keybind">esc</span> - pause / resume
-        </div>
-      </div>
+    <Modal wide title="How to Play" onClose={() => showHowToPlay = false }>
+      <HowToPlay />
     </Modal>
   {/if}
 
   {#if showHowItWorks}
-    <Modal title="How it Works" onClose={() => showHowItWorks = false }>
-      <p>
-        Each toy has unique properties that baby builds 'aversion' to while playing. As baby becomes more averse to a property, the boredom it satisfies lessens.
-      </p>
-
-      <p>
-        Baby decides what to do with a utility AI: several times a second it scores every option (crawl to a toy, pick it up, keep playing, drop it) and does the best one. A toy's appeal is how much baby would enjoy it right now, based on how tired baby is of its properties, the properties baby likes, and how fresh the toy is. Toys go stale while out of the toy box, so rotate them. Try Explain Mode to see every decision explained.
-      </p>
+    <Modal wide title="How it Works" onClose={() => showHowItWorks = false }>
+      <HowItWorks />
     </Modal>
   {/if}
+
+  <footer class="credit">
+    Made by <a href="https://www.westonvincze.com" target="_blank" rel="noopener noreferrer">Weston Vincze</a>
+  </footer>
 </div>
 
 <style>
@@ -93,11 +82,10 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 20px;
+    gap: 100px;
     background: #502f47;
     background: radial-gradient(circle, rgba(112, 66, 100, 1) 20%, rgba(64, 38, 57, 1) 100%);
     overflow: hidden;
-    gap: 100px;
   }
   .stars {
     position: absolute;
@@ -161,22 +149,6 @@
   h1 .md {
     font-size: 3.2rem;
   }
-  .keybinds {
-    display: flex;
-    flex-direction: column;
-    gap: 15px;
-  }
-  .keybind {
-    background-color: #101010;
-    border: 1px solid #222;
-    border-radius: 4px;
-    padding: 0.2rem 0.5rem;
-    margin: 0 0.2rem;
-    font-family: monospace;
-  }
-  p {
-    margin-bottom: 1rem;
-  }
   .button-group {
     justify-content: center;
     width: 550px;
@@ -188,6 +160,25 @@
   button {
     min-width: 200px;
   }
+  .credit {
+    position: absolute;
+    bottom: 14px;
+    left: 0;
+    right: 0;
+    text-align: center;
+    font-family: Inter, Helvetica;
+    font-size: 0.9rem;
+    color: #f3dbe3cc;
+    z-index: 2;
+  }
+  .credit a {
+    color: #f3dbe3;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .credit a:hover {
+    color: #fff;
+  }
   @media (max-width: 768px) {
     .main-menu {
       position: fixed;
@@ -196,6 +187,7 @@
       border-radius: 0;
       justify-content: center;
       padding: 25px 15px;
+      gap: 50px;
     }
     .button-group {
       width: 100%;
