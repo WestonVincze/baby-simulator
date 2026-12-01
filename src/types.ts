@@ -54,7 +54,11 @@ export type ToyState = {
   loc: DropZone,
   position: { x: number, y: number },
   interactions?: Interaction[],
-  data: ToyData
+  data: ToyData,
+  /** 0–maxFreshness. Fades over time; boosted when the player moves or plays with the toy */
+  freshness: number,
+  /** Cap on freshness (0–1). Shrinks while the toy is out of the toy box, recovers inside it */
+  maxFreshness: number,
 }
 
 export type BabyState =
@@ -68,7 +72,6 @@ export type BabyData = {
   state: BabyState,
   position: { x: number, y: number },
   currentToy: ToyState | null,
-  desiredToy: ToyState | null,
   boredom: number,               // 0-1
   aversions: ToyAttributes,      // 0-1
   preferences: ToyAttributes,    // 0-1
@@ -107,7 +110,6 @@ export type Tile = {
   coordinates: Position,
   walkable: boolean,
   items: GridItem[],
-  value: number // for debugging
 }
 
 export type Grid = Tile[][];

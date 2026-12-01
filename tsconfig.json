@@ -25,6 +25,7 @@
       "$icons/*": ["icons/*"],
       "$lib/*": ["lib/*"],
       "$utils": ["utils"],
+      "$utils/*": ["utils/*"],
       "$helpers": ["helpers"],
       "$constants": ["constants"],
       "$types": ["types"],
