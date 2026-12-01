@@ -1,54 +1,10 @@
-import { babyStore } from "$stores";
-
-const pressedKeys = new Set<string>();
-
-const handleKeydown = (event: KeyboardEvent) => {
-  const key = event.key.toLocaleLowerCase();
-  if (!["w", "a", "s", "d"].includes(key)) return;
-  pressedKeys.add(key);
-  updatePosition();
-};
-
-const handleKeyup = (event: KeyboardEvent) => {
-  pressedKeys.delete(event.key.toLowerCase());
-};
-
-const updatePosition = () => {
-  let x = 0, y = 0;
-
-  if (pressedKeys.has("w")) {
-    y -= 10;
-  }
-  if (pressedKeys.has("a")) {
-    x -= 10;
-  }
-  if (pressedKeys.has("s")) {
-    y += 10;
-  }
-  if (pressedKeys.has("d")) {
-    x += 10;
-  }
-
-  babyStore.updatePosition({ x, y }, true);
-};
-
-export const initializeMovement = () => {
-  window.addEventListener("keydown", handleKeydown);
-  window.addEventListener("keyup", handleKeyup);
-};
-
-export const cleanupMovement = () => {
-  window.removeEventListener("keydown", handleKeydown);
-  window.removeEventListener("keyup", handleKeyup);
-};
-
 /**
  * Moves from the current position toward the destination by 10 units.
  * @param position The current position { x, y }
  * @param destination The target position { x, y }
  * @returns The new position { x, y }
  */
-export const moveTo = (position: { x: number, y: number }, destination: { x: number, y: number }, amount: number = 5): { x: number, y: number } => {
+export const moveTo = (position: { x: number, y: number }, destination: { x: number, y: number }, amount: number = 15): { x: number, y: number } => {
   const dx = destination.x - position.x;
   const dy = destination.y - position.y;
   const distance = Math.sqrt(dx * dx + dy * dy);

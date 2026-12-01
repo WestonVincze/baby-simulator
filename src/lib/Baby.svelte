@@ -2,9 +2,8 @@
   import { onDestroy, onMount } from "svelte";
   import Toy from "./Toy.svelte";
   import ToyIcon from "$icons/ToyIcon.svelte";
-  import { gameStore, babyStore, toyStore, gridStore, Scene } from "$stores";
+  import { gameStore, babyStore, toyStore, Scene } from "$stores";
   import type { ToyState } from "$types";
-  import { cleanupMovement, initializeMovement } from "$utils";
 
   let toys: ToyState[];
   let showThoughtBubble = true;
@@ -20,14 +19,9 @@
   $: currentToy = $toyStore.filter(toy => toy.loc === "Baby")[0] ?? null;
   $: babyStore.setCurrentToy(currentToy);
 
-  onMount(() => {
-    initializeMovement();
-  })
-
   onDestroy(() => {
     unsubscribeToys();
     unsubscribeGame();
-    cleanupMovement();
   })
 
 </script>
