@@ -79,7 +79,7 @@
 
   <h3>Scoring the options</h3>
   <p>
-    A consideration turns one fact into a 0–1 score, like "how appealing is this toy?" or "how close is it?".
+    A consideration turns one fact into a 0-1 score, like "how appealing is this toy?" or "how close is it?".
     An option's considerations are multiplied together, so if any one of them is close to 0, the whole option is too.
     A far-away toy can lose to a slightly less fun one that's right there.
   </p>
@@ -105,7 +105,7 @@
 
   <p>A few utilitAI settings shape baby's habits:</p>
   <ul class="facts">
-    <li><strong>Weights</strong>: crawling counts ×{APPROACH_WEIGHT}, so grabbing a toy within reach beats crawling to an equally good one. Keeping a toy counts ×{PLAY_WEIGHT}.</li>
+    <li><strong>Weights</strong>: crawling counts x{APPROACH_WEIGHT}, so grabbing a toy within reach beats crawling to an equally good one. Keeping a toy counts x{PLAY_WEIGHT}.</li>
     <li><strong>Inertia</strong>: the toy baby is already crawling toward gets +{pct(APPROACH_INERTIA)}, so baby doesn't keep changing its mind between two similar toys.</li>
     <li><strong>Priority tiers</strong>: "sit and wait" sits in a lower tier, so baby only does it when every other option scores 0.</li>
   </ul>
@@ -128,7 +128,7 @@
     <g class="node">
       <rect x="4" y="68" width="190" height="50" rx="10" />
       <text x="99" y="89" class="title" text-anchor="middle">Likes its traits</text>
-      <text x="99" y="106" class="sub" text-anchor="middle">liked traits are up to 2× as fun</text>
+      <text x="99" y="106" class="sub" text-anchor="middle">liked traits are up to 2x as fun</text>
     </g>
     <g class="node">
       <rect x="4" y="128" width="190" height="50" rx="10" />
